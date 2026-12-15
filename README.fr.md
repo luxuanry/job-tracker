@@ -2,21 +2,25 @@
 
 [English](README.md) | **Français**
 
-Une petite application web fullstack pour suivre ses candidatures sur un tableau Kanban, de « à postuler » jusqu'à « offre ».
-Je l'ai développée pour organiser ma propre recherche d'alternance en tant qu'étudiante à l'École 42 Paris.
+Une application web fullstack pour suivre ses candidatures, de l'offre repérée jusqu'à la proposition d'embauche.
+Je l'ai développée pour organiser ma propre recherche de stage en tant qu'étudiante à l'École 42 Paris, et je m’en sers tout au long de ma recherche.
 
-![Vue tableau avec des données de démonstration](docs/screenshot.png)
+![Tableau de bord avec des données de démonstration](docs/screenshot.png)
 
 ## Fonctionnalités
 
-- Tableau Kanban avec glisser-déposer entre les étapes (À postuler, Envoyée, Réponse reçue, Entretien, Offre, Sans réponse, Refusée)
-- Vue liste et recherche plein texte
-- Statistiques calculées en SQL : nombre de candidatures par étape et taux de réponse
-- Un CV (PDF, DOC, DOCX) associé à chaque candidature, pour savoir quelle version a été envoyée
-- Niveau d'intérêt, type de contrat, lieu, rémunération, contact et notes pour chaque candidature
-- Migration automatique des bases créées par la première version de l'application
-- Interface en anglais et en français, modifiable en un clic (choix mémorisé, langue du navigateur utilisée par défaut)
-- Mise en page responsive et mode sombre
+- **Vue d'ensemble** : chiffres clés (total, en cours, entretiens, offres), graphique d'activité par semaine, liste « à traiter » et dernières candidatures
+- **Candidatures** : vue tableau ou cartes, recherche plein texte, filtres par statut et par date, tri
+- **Pipeline** : tableau Kanban avec glisser-déposer entre sept étapes (À postuler, Envoyée, Réponse reçue, Entretien, Offre, Sans réponse, Refusée)
+- **Statistiques** : taux de réponse, d'entretien et d'offre, candidatures par mois, répartition par statut, type de contrat et lieu
+- **Panneau de détail** : changer le statut, noter son intérêt, ouvrir le lien de l'offre, joindre ou retirer le CV envoyé
+- **Un CV par candidature** (PDF, DOC, DOCX), pour savoir quelle version a été envoyée
+- **Trois langues** : anglais, français et chinois, modifiables en un clic (choix mémorisé, langue du navigateur utilisée par défaut)
+- **Responsive** : la barre latérale devient une barre en haut sur petit écran, et les listes passent en cartes sur téléphone
+
+| Pipeline | Statistiques |
+|----------|--------------|
+| ![Pipeline Kanban](docs/pipeline.png) | ![Page de statistiques](docs/analytics.png) |
 
 ## Stack technique
 
@@ -24,8 +28,8 @@ Je l'ai développée pour organiser ma propre recherche d'alternance en tant qu'
 |--------|-------|
 | Backend | Python, FastAPI, Pydantic pour la validation |
 | Base de données | SQLite en SQL natif (requêtes paramétrées, contraintes CHECK, clés étrangères) |
-| Frontend | HTML, CSS, JavaScript natif (Fetch API, glisser-déposer HTML5), sans framework |
-| i18n | Petit dictionnaire de traductions en JavaScript avec des attributs `data-i18n` |
+| Frontend | Un seul fichier HTML : JavaScript natif, routage par hash, graphiques et icônes en SVG, sans framework ni étape de build |
+| Design | Police Inter, petit design system (boutons, champs, badges, cartes, panneau, fenêtre modale, notifications) |
 | Tests | pytest + TestClient de FastAPI |
 
 ## Lancer le projet en local
@@ -40,6 +44,8 @@ uvicorn app:app --reload
 ```
 
 Ouvrir ensuite http://127.0.0.1:8000. Documentation interactive de l'API : http://127.0.0.1:8000/docs
+
+Sur macOS, on peut aussi double-cliquer sur `start.command` : il arrête un ancien serveur Job Tracker qui occuperait encore le port 8000 (ou choisit le port libre suivant), lance l'application et ouvre le navigateur.
 
 ### Essayer avec des données de démonstration
 
@@ -78,6 +84,8 @@ app.py            Couche HTTP : routes et validation avec Pydantic
 db.py             Accès aux données uniquement (tout le SQL est ici)
 seed_demo.py      Remplit une base séparée avec des candidatures fictives
 static/index.html Le frontend en une seule page
+start.command     Lanceur pour macOS (double-clic)
+docs/             Captures d'écran
 tests/            Tests de l'API et de la migration
 ```
 
@@ -86,5 +94,11 @@ tests/            Tests de l'API et de la migration
 - **Séparation des couches** : `db.py` ne connaît pas HTTP, `app.py` ne connaît pas SQL.
 - **Validation à deux niveaux** : Pydantic refuse les entrées invalides avec une erreur 422 avant qu'elles n'atteignent la base, et les contraintes CHECK de SQLite protègent les données elles-mêmes.
 - **Import de fichiers sécurisé** : les CV sont enregistrés sous un nom aléatoire, avec une liste d'extensions autorisées et une taille maximale ; le nom d'origine sert uniquement à l'affichage.
-- **i18n légère** : les libellés statiques portent une clé `data-i18n` et les textes dynamiques passent par une fonction `t()`, donc ajouter une langue revient à ajouter un dictionnaire.
-- **Confidentialité** : la vraie base de données et les CV importés sont listés dans `.gitignore` et ne sont jamais publiés.
+- **i18n légère** : les libellés statiques portent une clé `data-i18n` et les textes dynamiques passent par une fonction `t()`, donc ajouter une langue revient à ajouter un dictionnaire. Les dates suivent la langue choisie.
+- **Retour immédiat** : déplacer une carte met le tableau à jour tout de suite, puis synchronise avec l'API ; erreurs et confirmations s'affichent dans de petites notifications.
+- **Accessibilité** : navigation au clavier (Entrée ouvre un élément, Échap ferme les panneaux), focus visible, et respect de la réduction des animations.
+- **Confidentialité** : la vraie base de données et les CV importés sont listés dans `.gitignore` et ne sont jamais publiés. Les captures d'écran utilisent les données fictives.
+
+## Comment je l'ai construit
+
+J'ai développé ce projet avec un assistant de code IA. Mon rôle a été de rédiger des spécifications précises (fonctionnalités, mise en page, design system), de relire chaque modification, de tester l'application avec la vraie API et de corriger ce qui ne correspondait pas. C'est aussi ma façon de travailler : réfléchir à ce que le produit doit faire, et garder la maîtrise du résultat.

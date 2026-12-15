@@ -32,6 +32,19 @@ DEMO_APPLICATIONS = [
      "notes": "Looking for more Node experience. Follow up in 6 months."},
     {"company": "Helio Fintech", "position": "Software Engineer Apprentice", "status": "offer",
      "job_type": "Alternance", "location": "Paris", "applied_date": "2026-10-10", "rating": 4},
+    {"company": "Kestrel Bloom", "position": "Full-stack Developer Intern", "status": "sent",
+     "job_type": "Stage", "location": "Paris", "applied_date": "2026-12-09", "rating": 4},
+    {"company": "Quillfeather", "position": "Product Engineer Intern", "status": "sent",
+     "job_type": "Stage", "location": "Paris", "applied_date": "2026-12-11", "rating": 5,
+     "notes": "Small team, ships every week. Mention the job tracker redesign."},
+    {"company": "Arcadeo Games", "position": "Frontend Engineer Intern", "status": "sent",
+     "job_type": "Stage", "location": "Paris", "applied_date": "2026-12-02", "rating": 3},
+    {"company": "Mosalia Health", "position": "Backend Developer Apprentice", "status": "interview",
+     "job_type": "Alternance", "location": "Lyon", "applied_date": "2026-11-25", "rating": 4},
+    {"company": "Tandemia Mobility", "position": "Python Developer Intern", "status": "no_response",
+     "job_type": "Stage", "location": "Remote", "applied_date": "2026-11-20", "rating": 3},
+    {"company": "Northlume Analytics", "position": "Data Analyst Apprentice", "status": "rejected",
+     "job_type": "Alternance", "location": "Paris", "applied_date": "2026-11-14", "rating": 2},
 ]
 
 
