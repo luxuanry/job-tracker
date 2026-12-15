@@ -3,6 +3,7 @@
 **English** | [Français](README.fr.md)
 
 A full-stack web app to follow job applications from the first "I'd like to apply" to the offer.
+
 I built it to organise my own internship search as a student at École 42 Paris, and I use it throughout my search.
 
 ![Overview dashboard with demo data](docs/screenshot.png)
