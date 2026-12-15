@@ -5,221 +5,611 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, efficient personal tool, like Teal's job tracker
-   IDEA: a hiring pipeline board, cards moving left to right
-   PICTURE: the board itself, columns of job cards under a slim stats strip
-   COLOUR and TYPE: deep teal dominant, mint support, coral accent; Manrope
-   LAYOUT: header + stats, toolbar, board (or list), slide-in drawer for details */
-:root{color-scheme:light dark;
---bg:light-dark(#f3f8f7,#0b1716);--panel:light-dark(#ffffff,#112321);--ink:light-dark(#10302c,#e3f2ef);
---mute:light-dark(#5d7773,#8fb0aa);--line:light-dark(#d9e7e4,#21403c);--teal:#0f766e;--teal2:light-dark(#d5f5ef,#16403a);
---coral:#f2694b;--col:light-dark(#e8f1ef,#0f1f1d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Design direction: Linear-like navigation, Stripe-like hierarchy, Huntr-like board.
+   Soft neutral surfaces, one restrained violet accent, Inter, generous whitespace. */
+:root{
+  --bg:#F8FAFC;--card:#FFFFFF;--primary:#635BFF;--primary-light:#F0EFFF;--primary-hover:#5148E5;
+  --ink:#172033;--ink-2:#7C8496;--ink-3:#A0A7B5;--line:#E8EAF0;--line-soft:#F1F3F7;
+  --success:#16A37A;--warning:#D99A36;--danger:#D96C75;--info:#5D85D6;
+  --radius:12px;--radius-sm:8px;
+  --shadow-sm:0 1px 2px rgba(23,32,51,.04);
+  --shadow-md:0 4px 16px -4px rgba(23,32,51,.08),0 1px 3px rgba(23,32,51,.04);
+  --shadow-lg:0 24px 48px -12px rgba(23,32,51,.18);
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
 *{box-sizing:border-box;min-width:0}
-.dot{flex:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
 button,input,select,textarea{font:inherit;color:inherit}
-header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 18px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.05;font-weight:800}
-.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 14px;min-width:96px}
-.stat b{display:block;font-size:22px;line-height:1.1}.stat span{font-size:13px;opacity:.85}
-.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:700}
-.btn.primary{background:var(--coral);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line)}
-.btn.danger{background:transparent;color:var(--coral);border:1px solid var(--coral)}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px max(4vw,16px)}
-.bar input{flex:1 1 220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;min-height:44px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--panel);padding:0 14px;min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
-.lang{border-color:rgba(255,255,255,.5)}.lang button{background:transparent;color:#fff;font-weight:700;min-width:48px}
-.lang button[aria-pressed=true]{background:#fff;color:var(--teal)}
-.req::after{content:' *'}
-.note{padding:0 max(4vw,16px);color:var(--mute);font-size:13px;min-height:18px}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;padding:8px max(4vw,16px) 40px;overflow-x:auto}
-.col{background:var(--col);border-radius:14px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
-.col.over{outline:2px dashed var(--teal)}
-.col h2{font-size:14px;margin:2px 4px 4px;display:flex;justify-content:space-between;align-items:center}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.cnt{color:var(--mute);font-weight:600}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.card .co{font-weight:800}.card .po{font-size:14px;margin:2px 0 8px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute)}
-.tag{background:var(--teal2);color:var(--ink);border-radius:999px;padding:2px 8px;white-space:nowrap}
-.stars{color:var(--coral);letter-spacing:1px;font-size:13px}
-.empty{color:var(--mute);font-size:13px;text-align:center;padding:18px 6px}
-table{width:calc(100% - 2*max(4vw,16px));margin:8px max(4vw,16px) 40px;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{background:var(--col);font-size:13px;color:var(--mute)}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--col)}
-.shade{position:fixed;inset:0;background:rgba(5,20,18,.45);display:none}
-.shade.on{display:block}
-aside{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--panel);transform:translateX(100%);transition:transform .2s;overflow-y:auto;padding:22px;box-shadow:-8px 0 30px rgba(0,0,0,.15);visibility:hidden}
-aside.on{transform:none;visibility:visible}
-aside h3{margin:0 0 14px;font-size:22px}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-.f .w{grid-column:1/-1}
-.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:16px;min-height:44px}
-.f textarea{min-height:110px;resize:vertical}
-.rate{display:flex;gap:4px}.rate button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--line);min-height:44px;min-width:36px}
-.rate button.on{color:var(--coral)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:space-between}
-.cv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-.cv a{color:var(--teal);font-weight:700}
-.confirm{display:none;background:var(--col);border-radius:10px;padding:12px;margin-top:12px;font-size:14px}
-.confirm.on{display:block}
-@media(max-width:600px){.f{grid-template-columns:1fr}.board{grid-auto-columns:minmax(240px,82vw)}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button{cursor:pointer}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+#page:focus{outline:none}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:#FCFCFE;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center;
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+.logo svg.i{width:16px;height:16px;stroke-width:2.2}
+.nav-label{font-size:11px;font-weight:500;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;padding:0 10px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);color:var(--ink-2);
+  font-weight:500;transition:background .15s var(--ease),color .15s var(--ease)}
+.nav a:hover{background:var(--line-soft);color:var(--ink);text-decoration:none}
+.nav a[aria-current=page]{background:var(--primary-light);color:var(--primary)}
+.nav .count{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:500}
+.nav a[aria-current=page] .count{color:var(--primary)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.side-foot .row{display:flex;align-items:center;justify-content:space-between;padding:0 6px;color:var(--ink-2);font-size:13px}
+
+.main{padding:32px 40px 64px;max-width:1440px;width:100%;margin:0 auto}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.page-head h1{margin:0;font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.page-head p{margin:6px 0 0;color:var(--ink-2)}
+.head-actions{display:flex;gap:10px;align-items:center}
+
+/* ---------- Buttons & inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:var(--card);font-weight:500;color:var(--ink);white-space:nowrap;
+  transition:background .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease),transform .1s}
+.btn:hover{background:var(--line-soft)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 1px 2px rgba(99,91,255,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn.danger{color:#B9525B;border-color:#F2D6D9}
+.btn.danger:hover{background:#FBEEEF}
+.btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--line-soft);color:var(--ink)}
+.btn.icon{width:36px;padding:0}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.sm.icon{width:30px}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:500;color:var(--ink)}
+.field .req{color:var(--danger);margin-left:2px}
+.input,.select,.textarea{height:38px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card);
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);font-size:14px}
+.textarea{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-height:1.5}
+.input:hover,.select:hover,.textarea:hover{border-color:#D5D9E3}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,91,255,.14)}
+.input::placeholder,.textarea::placeholder{color:var(--ink-3)}
+.select{appearance:none;padding-right:32px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237C8496' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.search{position:relative;flex:1 1 260px;max-width:360px}
+.search svg.i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.search .input{padding-left:34px;height:36px}
+.toolbar .select{height:36px;width:auto;min-width:140px;font-size:13px;color:var(--ink)}
+
+.seg{display:inline-flex;padding:3px;background:var(--line-soft);border-radius:var(--radius-sm);gap:2px}
+.seg button{border:0;background:transparent;height:28px;padding:0 10px;border-radius:6px;color:var(--ink-2);font-size:13px;font-weight:500;
+  display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm),0 0 0 1px var(--line)}
+
+/* ---------- Cards, stats ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.card-head h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.card-head p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+.card-body{padding:16px 20px 20px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{padding:18px 20px}
+.stat .top{display:flex;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:13px;font-weight:500}
+.stat .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--line-soft);color:var(--ink-2)}
+.stat .num{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:12px;color:var(--ink-3)}
+.stat .sub b{font-weight:500;color:var(--success)}
+
+.grid-2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.grid-2b{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* ---------- Badges, avatars ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.av{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;letter-spacing:.02em}
+.av.lg{width:44px;height:44px;border-radius:11px;font-size:15px}
+.av.sm{width:26px;height:26px;border-radius:7px;font-size:11px}
+.co{display:flex;align-items:center;gap:12px}
+.co .n{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .w{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muted{color:var(--ink-2)}.faint{color:var(--ink-3)}
+.stars{display:inline-flex;gap:1px;color:#E3C27E}
+.stars svg.i{width:13px;height:13px;fill:currentColor;stroke:none}
+.stars .off{color:#E3E6EC}
+.meta .stars svg.i,.foot .stars svg.i{color:inherit;width:12px;height:12px}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--ink-2);text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap;background:#FCFCFE}
+td{padding:14px 16px;border-bottom:1px solid var(--line-soft);vertical-align:middle;font-size:14px}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{background:#FAFAFD}
+tbody tr:last-child td{border-bottom:0}
+td.loc{white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+td.date{white-space:nowrap;color:var(--ink-2);font-variant-numeric:tabular-nums}
+td .pos{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-act{opacity:0;transition:opacity .15s}
+tr:hover .row-act,tr:focus-within .row-act{opacity:1}
+.table-card{overflow:hidden}
+.table-card th:first-child,.table-card td:first-child{padding-left:20px}
+.table-card th:last-child,.table-card td:last-child{padding-right:20px}
+
+/* ---------- Lists ---------- */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.li:last-child{border-bottom:0}
+.li:hover .n{color:var(--primary)}
+.li .txt{flex:1}
+.li .p{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.toolbar .spacer{flex:1}
+.result-count{font-size:13px;color:var(--ink-3);margin-right:4px}
+
+/* ---------- Grid view cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.jc{padding:16px;cursor:pointer;transition:box-shadow .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+.jc:hover{box-shadow:var(--shadow-md);border-color:#DDE0E8}
+.jc .pos{font-size:14px;font-weight:500;margin:12px 0 10px;line-height:1.4}
+.jc .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2)}
+.jc .meta span{display:inline-flex;align-items:center;gap:5px}
+.jc .meta svg.i{width:13px;height:13px;color:var(--ink-3)}
+.jc .foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+
+/* ---------- Kanban ---------- */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(272px,1fr);gap:14px;overflow-x:auto;padding-bottom:12px;
+  margin:0 -40px;padding-left:40px;padding-right:40px;scroll-padding-left:40px}
+.col{background:#F2F4F8;border-radius:var(--radius);padding:10px;min-height:420px;display:flex;flex-direction:column;gap:8px;
+  transition:background .15s,box-shadow .15s}
+.col.over{background:var(--primary-light);box-shadow:inset 0 0 0 1.5px rgba(99,91,255,.35)}
+.col-head{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-size:13px;font-weight:600}
+.col-head .dot{width:8px;height:8px;border-radius:50%}
+.col-head .c{color:var(--ink-3);font-weight:500}
+.col-head .btn{margin-left:auto;color:var(--ink-3)}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:grab;
+  box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+.kc:hover{box-shadow:var(--shadow-md);border-color:#DDE0E8}
+.kc.dragging{opacity:.45}
+.kc .pos{font-size:13px;color:var(--ink);margin:10px 0 8px;line-height:1.4}
+.kc .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-2)}
+.kc .meta span{display:inline-flex;align-items:center;gap:4px}
+.kc .meta svg.i{width:12px;height:12px;color:var(--ink-3)}
+.col-empty{border:1.5px dashed #DCE0E8;border-radius:10px;padding:18px 10px;text-align:center;font-size:12px;color:var(--ink-3)}
+
+/* ---------- Charts ---------- */
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .grid line{stroke:var(--line-soft);stroke-width:1}
+.chart .axis text{fill:var(--ink-3);font-size:11px}
+.chart .bar{fill:var(--primary);transition:opacity .15s}
+.chart .bar.zero{fill:var(--line)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover+.bar,.chart g.b:hover .bar{opacity:.8}
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hb{display:grid;grid-template-columns:130px 1fr 44px;align-items:center;gap:12px;font-size:13px}
+.hb .lab{display:flex;align-items:center;gap:8px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hb .lab .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.hb .track{height:8px;background:var(--line-soft);border-radius:4px;overflow:hidden}
+.hb .fill{height:100%;background:var(--primary);border-radius:4px;min-width:2px;transition:width .4s var(--ease)}
+.hb .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;
+  box-shadow:var(--shadow-md);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:60;white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip b{font-weight:600}
+
+/* ---------- Empty state ---------- */
+.empty{text-align:center;padding:48px 20px;color:var(--ink-2)}
+.empty .e-ico{width:44px;height:44px;border-radius:12px;background:var(--line-soft);display:grid;place-items:center;margin:0 auto 14px;color:var(--ink-3)}
+.empty .e-ico svg.i{width:20px;height:20px}
+.empty h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
+.empty p{margin:0 0 16px;font-size:13px}
+
+/* ---------- Drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(23,32,51,.28);opacity:0;pointer-events:none;transition:opacity .2s var(--ease);z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--card);z-index:40;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .22s var(--ease);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.d-head{padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+.d-top{display:flex;align-items:flex-start;gap:14px}
+.d-top h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.d-top .sub{color:var(--ink-2);margin-top:2px}
+.d-top .x{margin-left:auto;margin-top:-4px;margin-right:-8px}
+.d-status{display:flex;align-items:center;gap:10px;margin-top:16px}
+.d-status .select{width:auto;height:32px;font-size:13px}
+.d-body{flex:1;overflow-y:auto;padding:6px 24px 24px}
+.sec{padding:20px 0;border-bottom:1px solid var(--line-soft)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 14px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:12px 16px;font-size:14px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;line-height:1.6;color:var(--ink)}
+.file{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.file .fi{width:34px;height:34px;border-radius:8px;background:#FBEEEF;color:#C2545D;display:grid;place-items:center}
+.file .txt{flex:1}
+.file .txt small{display:block;color:var(--ink-3);font-size:12px}
+.rate-btns{display:inline-flex;gap:2px}
+.rate-btns button{border:0;background:none;padding:2px;color:#E3E6EC;border-radius:4px;transition:color .12s,transform .12s}
+.rate-btns button.on{color:#E3C27E}
+.rate-btns button:hover{transform:scale(1.12)}
+.rate-btns svg.i{width:18px;height:18px;fill:currentColor;stroke:none}
+.d-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 24px;border-top:1px solid var(--line);background:#FCFCFE}
+.confirm{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
+.confirm.on{display:flex}
+
+/* ---------- Modal ---------- */
+.modal-wrap{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:50;pointer-events:none}
+.modal{width:min(640px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--card);border-radius:16px;
+  box-shadow:var(--shadow-lg);opacity:0;transform:translateY(8px) scale(.985);transition:opacity .18s var(--ease),transform .18s var(--ease);visibility:hidden}
+.modal-wrap.on{pointer-events:auto}
+.modal-wrap.on .modal{opacity:1;transform:none;visibility:visible}
+.m-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 6px}
+.m-head h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.m-head p{margin:4px 0 0;color:var(--ink-2);font-size:13px}
+.m-body{overflow-y:auto;padding:8px 24px 8px}
+.fgroup{padding:16px 0;border-bottom:1px solid var(--line-soft)}
+.fgroup:last-child{border-bottom:0}
+.fgroup h3{margin:0 0 14px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fgrid .full{grid-column:1/-1}
+.m-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
+.cvrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px}
+
+/* ---------- Toasts ---------- */
+.toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);align-items:center;display:flex;flex-direction:column;gap:8px;z-index:70}
+.toast{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;
+  box-shadow:var(--shadow-lg);animation:tin .2s var(--ease)}
+.toast.err{background:#3A1E24}
+.toast svg.i{width:15px;height:15px}
+.toast.ok svg.i{color:#5FD3AE}.toast.err svg.i{color:#F2A0A7}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+
+.skeleton{color:var(--ink-3);padding:40px 0;text-align:center}
+.link-btn{border:0;background:none;color:var(--primary);font-weight:500;font-size:13px;display:inline-flex;align-items:center;gap:4px;padding:0}
+.link-btn:hover{color:var(--primary-hover)}
+.mobile-bar{display:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1560px){.hide-md{display:none}}
+@media (max-width:1180px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-2b{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;height:auto;z-index:20;flex-direction:row;align-items:center;gap:10px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0 6px 0 0}.brand span{display:none}
+  .nav-label,.side-foot .row span{display:none}
+  .nav{flex-direction:row}
+  .nav a{padding:7px 10px;white-space:nowrap}
+  .nav .count{display:none}
+  .side-foot{margin:0 0 0 auto;padding:0;border:0;flex-direction:row}
+  .main{padding:24px 20px 48px}
+  .board{margin:0 -20px;padding-left:20px;padding-right:20px}
+}
+@media (max-width:600px){
+  .nav a .lbl{display:none}
+  .page-head h1{font-size:23px}
+  .stats{gap:10px}
+  .stat{padding:14px}.stat .num{font-size:22px}
+  .fgrid{grid-template-columns:1fr}
+  .search{max-width:none;flex-basis:100%}
+  .toolbar .select{flex:1 1 calc(50% - 5px);min-width:0}
+  .toolbar .spacer{display:none}
+  .chart .axis text{font-size:22px}
+  .hide-xs{display:none}
+  .kv{grid-template-columns:110px 1fr}
+  .board{grid-auto-columns:minmax(260px,84vw)}
+  .hide-sm{display:none}
+  .hb{grid-template-columns:96px 1fr 36px}
+  .modal-wrap{padding:0;place-items:end stretch}
+  .modal{border-radius:16px 16px 0 0;max-height:92vh;width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <h1>Job Tracker</h1>
-    <div style="display:flex;gap:10px;align-items:center">
-      <div class="seg lang" role="group" aria-label="Language">
-        <button data-lang="en" aria-pressed="true">EN</button>
-        <button data-lang="fr" aria-pressed="false">FR</button>
+<div class="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand"><div class="logo" data-icon="briefcase"></div><span>Job Tracker</span></div>
+    <div class="nav-label" data-i18n="workspace"></div>
+    <nav class="nav" id="nav">
+      <a href="#/overview" data-route="overview"><span data-icon="layout"></span><span class="lbl" data-i18n="nav_overview"></span></a>
+      <a href="#/applications" data-route="applications"><span data-icon="list"></span><span class="lbl" data-i18n="nav_applications"></span><span class="count" id="navCount"></span></a>
+      <a href="#/pipeline" data-route="pipeline"><span data-icon="kanban"></span><span class="lbl" data-i18n="nav_pipeline"></span></a>
+      <a href="#/analytics" data-route="analytics"><span data-icon="chart"></span><span class="lbl" data-i18n="nav_analytics"></span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="row"><span data-i18n="language"></span>
+        <div class="seg" role="group" aria-label="Language">
+          <button data-lang="zh" aria-pressed="false" lang="zh">中</button>
+          <button data-lang="en" aria-pressed="true">EN</button>
+          <button data-lang="fr" aria-pressed="false">FR</button>
+        </div>
       </div>
-      <button class="btn primary" id="addBtn" data-i18n="add"></button>
     </div>
-  </div>
-  <div class="stats" id="stats"></div>
-</header>
-<div class="bar">
-  <input id="q" type="search" data-i18n-ph="search" aria-label="Search">
-  <div class="seg" role="group" aria-label="View">
-    <button id="vBoard" aria-pressed="true" data-i18n="board"></button>
-    <button id="vList" aria-pressed="false" data-i18n="list"></button>
+  </aside>
+  <main class="main" id="page" tabindex="-1"></main>
+</div>
+
+<!-- Detail drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dName"></aside>
+
+<!-- Add / edit modal -->
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="m-head">
+      <div><h2 id="mTitle"></h2><p id="mSub"></p></div>
+      <button class="btn ghost icon" id="mClose" type="button" aria-label="Close"><span data-icon="x"></span></button>
+    </div>
+    <form class="m-body" id="form" novalidate>
+      <div class="fgroup">
+        <h3 data-i18n="g_role"></h3>
+        <div class="fgrid">
+          <label class="field"><span><span data-i18n="company"></span><span class="req">*</span></span><input class="input" name="company" required maxlength="200" autocomplete="off"></label>
+          <label class="field"><span><span data-i18n="position"></span><span class="req">*</span></span><input class="input" name="position" required maxlength="200" autocomplete="off"></label>
+          <label class="field"><span data-i18n="type"></span>
+            <select class="select" name="job_type"><option value=""></option><option>Alternance</option><option>Stage</option><option>CDI</option><option>CDD</option><option>Freelance</option></select></label>
+          <label class="field"><span data-i18n="location"></span><input class="input" name="location" maxlength="200" placeholder="Paris / Remote"></label>
+        </div>
+      </div>
+      <div class="fgroup">
+        <h3 data-i18n="g_application"></h3>
+        <div class="fgrid">
+          <label class="field"><span data-i18n="status"></span><select class="select" name="status" id="fStatus"></select></label>
+          <label class="field"><span data-i18n="applied"></span><input class="input" name="applied_date" type="date"></label>
+          <label class="field"><span data-i18n="salary"></span><input class="input" name="salary" maxlength="100" data-i18n-ph="salaryPh"></label>
+          <label class="field"><span data-i18n="contact"></span><input class="input" name="contact_email" type="email" placeholder="name@company.com"></label>
+          <label class="field full"><span data-i18n="link"></span><input class="input" name="job_url" type="url" placeholder="https://"></label>
+        </div>
+      </div>
+      <div class="fgroup">
+        <h3 data-i18n="g_notes"></h3>
+        <div class="fgrid">
+          <div class="field full"><span data-i18n="excitement"></span><div class="rate-btns" id="fRate"></div></div>
+          <label class="field full"><span data-i18n="notes"></span><textarea class="textarea" name="notes" data-i18n-ph="notesPh"></textarea></label>
+          <div class="field full"><span data-i18n="cvUsed"></span><div class="cvrow" id="fCv"></div></div>
+        </div>
+      </div>
+    </form>
+    <div class="m-foot">
+      <button class="btn" id="mCancel" type="button" data-i18n="cancel"></button>
+      <button class="btn primary" id="mSave" type="button" data-i18n="save"></button>
+    </div>
   </div>
 </div>
-<div class="note" id="note"></div>
-<main id="view"></main>
 
-<div class="shade" id="shade"></div>
-<aside id="drawer" aria-label="Job details">
-  <h3 id="dTitle">Add a job</h3>
-  <form id="form" class="f">
-    <label><span data-i18n="company" class="req"></span><input name="company" required maxlength="200"></label>
-    <label><span data-i18n="position" class="req"></span><input name="position" required maxlength="200"></label>
-    <label><span data-i18n="status"></span><select name="status" id="statusSel"></select></label>
-    <label><span data-i18n="type"></span><select name="job_type"><option>Alternance</option><option>Stage</option><option>CDI</option><option>CDD</option><option>Freelance</option></select></label>
-    <label><span data-i18n="applied"></span><input name="applied_date" type="date"></label>
-    <label><span data-i18n="location"></span><input name="location" placeholder="Paris / Remote"></label>
-    <label><span data-i18n="contact"></span><input name="contact_email" type="email"></label>
-    <label><span data-i18n="salary"></span><input name="salary" data-i18n-ph="salaryPh"></label>
-    <label class="w"><span data-i18n="link"></span><input name="job_url" type="url" placeholder="https://"></label>
-    <label class="w"><span data-i18n="excitement"></span><div class="rate" id="rate"></div></label>
-    <label class="w"><span data-i18n="notes"></span><textarea name="notes" data-i18n-ph="notesPh"></textarea></label>
-    <div class="w">
-      <div style="font-size:13px;color:var(--mute);margin-bottom:4px" data-i18n="cvUsed"></div>
-      <div class="cv" id="cvBox"></div>
-    </div>
-  </form>
-  <div class="acts">
-    <button class="btn danger" id="delBtn" type="button" data-i18n="delete"></button>
-    <div style="display:flex;gap:10px">
-      <button class="btn ghost" id="cancelBtn" type="button" data-i18n="cancel"></button>
-      <button class="btn primary" id="saveBtn" type="button" data-i18n="save"></button>
-    </div>
-  </div>
-  <div class="confirm" id="confirm"><span data-i18n="confirmDel"></span>
-    <div style="display:flex;gap:10px;margin-top:10px">
-      <button class="btn danger" id="yesDel" type="button" data-i18n="yesDel"></button>
-      <button class="btn ghost" id="noDel" type="button" data-i18n="noDel"></button>
-    </div>
-  </div>
-</aside>
+<div class="tip" id="tip"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
 {
-// UI translations. Keys in data-i18n / data-i18n-ph attributes and in t() calls.
+// ------------------------------------------------------------------ i18n
 const I18N = {
   en: {
-    add: '+ Add a job', search: 'Search company, position, notes…', board: 'Board', list: 'List',
-    loading: 'Loading…', empty: 'No applications yet. Add your first job with the button above.',
-    company: 'Company', position: 'Position', status: 'Status', type: 'Type', applied: 'Applied on',
-    location: 'Location', contact: 'Contact email', salary: 'Salary', salaryPh: '1200 €/month', link: 'Job link',
-    excitement: 'Excitement', notes: 'Notes', notesPh: 'Interview questions, company highlights, next step…',
-    cvUsed: 'CV used for this application', none: 'None', upload: 'Upload PDF / Word', uploading: 'Uploading…',
-    remove: 'Remove', cvAttached: 'CV attached', delete: 'Delete', cancel: 'Cancel', save: 'Save',
-    confirmDel: 'Delete this application? This cannot be undone.', yesDel: 'Yes, delete', noDel: 'Keep it',
-    addTitle: 'Add a job', editTitle: 'Edit job', dropHere: 'Drop a card here',
-    total: 'Total', sentN: 'Applied', interviews: 'Interviews', offers: 'Offers', rate: 'Response rate',
-    errServer: 'Cannot reach the server: ', errSave: 'Could not save: ', errDelete: 'Could not delete: ',
-    errMove: 'Could not move: ', errUpload: 'Upload failed: ',
-    st: {saved: 'Saved', sent: 'Applied', replied: 'Replied', interview: 'Interview', offer: 'Offer', no_response: 'No response', rejected: 'Rejected'}
+    workspace: 'Workspace', language: 'Language',
+    nav_overview: 'Overview', nav_applications: 'Applications', nav_pipeline: 'Pipeline', nav_analytics: 'Analytics',
+    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+    overviewSub: "Here's an overview of your job search progress.",
+    appsSub: 'Manage and organize your job applications.',
+    pipeSub: 'Drag a card to another column to update its status.',
+    anaSub: 'How your applications are performing over time.',
+    add: 'Add application', search: 'Search company, position, notes…',
+    allStatuses: 'All statuses', anyTime: 'Any time', last7: 'Last 7 days', last30: 'Last 30 days', last90: 'Last 90 days',
+    sortNew: 'Newest first', sortOld: 'Oldest first', sortCo: 'Company A–Z', sortRate: 'Most exciting',
+    table: 'Table', grid: 'Grid', results: n => `${n} result${n === 1 ? '' : 's'}`,
+    s_total: 'Total applications', s_active: 'Active applications', s_interviews: 'Interviews', s_offers: 'Offers',
+    thisWeek: n => `<b>+${n}</b> this week`, respRate: n => `${n}% response rate`, ofSent: n => `from ${n} sent`, inProgress: 'in your pipeline', ofTracked: n => `out of ${n} tracked`,
+    activity: 'Application activity', activitySub: 'Applications sent per week, last 12 weeks',
+    focus: 'Needs attention', focusSub: 'Interviews, replies and jobs to apply to',
+    focusEmpty: 'Nothing waiting on you right now.',
+    recent: 'Recent applications', viewAll: 'View all',
+    company: 'Company', position: 'Position', location: 'Location', status: 'Status', applied: 'Applied on', type: 'Type',
+    excitement: 'Excitement', contact: 'Contact email', salary: 'Salary', link: 'Job link', notes: 'Notes', website: 'Website',
+    salaryPh: '1200 €/month', notesPh: 'Interview questions, company highlights, next step…',
+    g_role: 'Role', g_application: 'Application', g_notes: 'Notes & CV',
+    cvUsed: 'CV used for this application', none: 'None', upload: 'Upload PDF / Word', uploading: 'Uploading…', remove: 'Remove', open: 'Open',
+    addTitle: 'Add application', addSub: 'Keep track of a job you saved or applied to.',
+    editTitle: 'Edit application', editSub: 'Update the details of this application.',
+    cancel: 'Cancel', save: 'Save', edit: 'Edit', delete: 'Delete', close: 'Close',
+    d_details: 'Application details', d_notes: 'Personal notes', d_files: 'Attachments', noNotes: 'No notes yet.', noCv: 'No CV attached.',
+    updated: 'Last updated', confirmDel: 'Delete this application?', yesDel: 'Delete', noDel: 'Keep',
+    dropHere: 'Drop a card here', emptyTitle: 'No applications yet', emptyText: 'Add your first job to start tracking your search.',
+    noMatch: 'No application matches these filters.', clear: 'Clear filters',
+    k_sent: 'Applications sent', k_resp: 'Response rate', k_int: 'Interview rate', k_offer: 'Offer rate',
+    k_respSub: 'replied, interviewed, offered or rejected', k_intSub: 'reached interview or offer', k_offerSub: 'received an offer',
+    overTime: 'Applications over time', overTimeSub: 'Applications sent per month',
+    byStatus: 'Applications by status', byType: 'By contract type', byLoc: 'Top locations', unknown: 'Not set',
+    tipApps: n => `${n} application${n === 1 ? '' : 's'}`, weekOf: d => `Week of ${d}`,
+    saved: 'Saved', moved: s => `Moved to ${s}`, deleted: 'Application deleted', cvSaved: 'CV attached',
+    errServer: 'Cannot reach the server: ', errSave: 'Could not save: ', errDelete: 'Could not delete: ', errMove: 'Could not move: ', errUpload: 'Upload failed: ',
+    required: 'Company and position are required.',
+    st: {saved: 'Wishlist', sent: 'Applied', replied: 'Replied', interview: 'Interview', offer: 'Offer', no_response: 'No response', rejected: 'Rejected'}
+  },
+  zh: {
+    workspace: '工作区', language: '语言',
+    nav_overview: '总览', nav_applications: '投递记录', nav_pipeline: '看板', nav_analytics: '数据统计',
+    morning: '早上好', afternoon: '下午好', evening: '晚上好',
+    overviewSub: '这是你目前的求职进展。',
+    appsSub: '管理和整理你的所有投递。',
+    pipeSub: '把卡片拖到另一列即可更新状态。',
+    anaSub: '看看你的投递随时间的变化。',
+    add: '添加投递', search: '搜索公司、职位、备注…',
+    allStatuses: '全部状态', anyTime: '全部时间', last7: '最近 7 天', last30: '最近 30 天', last90: '最近 90 天',
+    sortNew: '最新优先', sortOld: '最早优先', sortCo: '公司名称 A–Z', sortRate: '最感兴趣',
+    table: '表格', grid: '卡片', results: n => `${n} 条结果`,
+    s_total: '投递总数', s_active: '进行中', s_interviews: '面试', s_offers: 'Offer',
+    thisWeek: n => `本周 <b>+${n}</b>`, respRate: n => `回复率 ${n}%`, ofSent: n => `共投递 ${n} 个`, inProgress: '在你的流程中', ofTracked: n => `共记录 ${n} 个`,
+    activity: '投递动态', activitySub: '每周投递数量，最近 12 周',
+    focus: '待处理', focusSub: '面试、回复和想投的岗位',
+    focusEmpty: '目前没有需要你处理的事项。',
+    recent: '最近投递', viewAll: '查看全部',
+    company: '公司', position: '职位', location: '地点', status: '状态', applied: '投递日期', type: '合同类型',
+    excitement: '兴趣度', contact: '联系人邮箱', salary: '薪资', link: '岗位链接', notes: '备注', website: '官网',
+    salaryPh: '1200 €/月', notesPh: '面试问题、公司亮点、下一步…',
+    g_role: '职位信息', g_application: '投递信息', g_notes: '备注和 CV',
+    cvUsed: '这次投递使用的 CV', none: '无', upload: '上传 PDF / Word', uploading: '上传中…', remove: '移除', open: '打开',
+    addTitle: '添加投递', addSub: '记录一个想投或已经投递的岗位。',
+    editTitle: '编辑投递', editSub: '更新这条投递的信息。',
+    cancel: '取消', save: '保存', edit: '编辑', delete: '删除', close: '关闭',
+    d_details: '投递详情', d_notes: '个人备注', d_files: '附件', noNotes: '还没有备注。', noCv: '还没有附上 CV。',
+    updated: '最后更新', confirmDel: '确定删除这条投递吗？', yesDel: '删除', noDel: '保留',
+    dropHere: '把卡片拖到这里', emptyTitle: '还没有投递记录', emptyText: '添加第一个岗位，开始记录你的求职过程。',
+    noMatch: '没有符合筛选条件的投递。', clear: '清除筛选',
+    k_sent: '已投递', k_resp: '回复率', k_int: '面试率', k_offer: 'Offer 率',
+    k_respSub: '收到回复、面试、offer 或拒信', k_intSub: '进入面试或拿到 offer', k_offerSub: '拿到 offer',
+    overTime: '投递趋势', overTimeSub: '每月投递数量',
+    byStatus: '按状态分布', byType: '按合同类型', byLoc: '主要地点', unknown: '未填写',
+    tipApps: n => `${n} 个投递`, weekOf: d => `${d} 当周`,
+    saved: '已保存', moved: s => `已移到「${s}」`, deleted: '已删除这条投递', cvSaved: '已附上 CV',
+    errServer: '无法连接服务器：', errSave: '保存失败：', errDelete: '删除失败：', errMove: '移动失败：', errUpload: '上传失败：',
+    required: '公司和职位是必填项。',
+    st: {saved: '想投', sent: '已投递', replied: '已回复', interview: '面试中', offer: 'Offer', no_response: '无回复', rejected: '未通过'}
   },
   fr: {
-    add: '+ Ajouter une offre', search: 'Rechercher une entreprise, un poste, une note…', board: 'Tableau', list: 'Liste',
-    loading: 'Chargement…', empty: 'Aucune candidature pour le moment. Ajoutez votre première offre avec le bouton ci-dessus.',
-    company: 'Entreprise', position: 'Poste', status: 'Statut', type: 'Type', applied: 'Date de candidature',
-    location: 'Lieu', contact: 'E-mail du contact', salary: 'Rémunération', salaryPh: '1200 €/mois', link: "Lien de l'offre",
-    excitement: 'Intérêt', notes: 'Notes', notesPh: "Questions d'entretien, points forts de l'entreprise, prochaine étape…",
-    cvUsed: 'CV envoyé pour cette candidature', none: 'Aucun', upload: 'Importer PDF / Word', uploading: 'Import en cours…',
-    remove: 'Retirer', cvAttached: 'CV joint', delete: 'Supprimer', cancel: 'Annuler', save: 'Enregistrer',
-    confirmDel: 'Supprimer cette candidature ? Cette action est irréversible.', yesDel: 'Oui, supprimer', noDel: 'La garder',
-    addTitle: 'Ajouter une offre', editTitle: "Modifier l'offre", dropHere: 'Déposez une carte ici',
-    total: 'Total', sentN: 'Envoyées', interviews: 'Entretiens', offers: 'Offres', rate: 'Taux de réponse',
-    errServer: 'Serveur injoignable : ', errSave: "Impossible d'enregistrer : ", errDelete: 'Impossible de supprimer : ',
-    errMove: 'Impossible de déplacer : ', errUpload: "Échec de l'import : ",
+    workspace: 'Espace de travail', language: 'Langue',
+    nav_overview: "Vue d'ensemble", nav_applications: 'Candidatures', nav_pipeline: 'Pipeline', nav_analytics: 'Statistiques',
+    morning: 'Bonjour', afternoon: 'Bonjour', evening: 'Bonsoir',
+    overviewSub: "Voici où en est votre recherche d'emploi.",
+    appsSub: 'Gérez et organisez vos candidatures.',
+    pipeSub: 'Déplacez une carte vers une autre colonne pour changer son statut.',
+    anaSub: 'Comment évoluent vos candidatures dans le temps.',
+    add: 'Ajouter une candidature', search: 'Rechercher une entreprise, un poste, une note…',
+    allStatuses: 'Tous les statuts', anyTime: 'Toutes les dates', last7: '7 derniers jours', last30: '30 derniers jours', last90: '90 derniers jours',
+    sortNew: 'Plus récentes', sortOld: 'Plus anciennes', sortCo: 'Entreprise A–Z', sortRate: 'Plus motivantes',
+    table: 'Tableau', grid: 'Grille', results: n => `${n} résultat${n > 1 ? 's' : ''}`,
+    s_total: 'Candidatures', s_active: 'En cours', s_interviews: 'Entretiens', s_offers: 'Offres',
+    thisWeek: n => `<b>+${n}</b> cette semaine`, respRate: n => `${n} % de taux de réponse`, ofSent: n => `sur ${n} envoyées`, inProgress: 'dans votre pipeline', ofTracked: n => `sur ${n} suivies`,
+    activity: 'Activité', activitySub: 'Candidatures envoyées par semaine, 12 dernières semaines',
+    focus: 'À traiter', focusSub: 'Entretiens, réponses et offres à postuler',
+    focusEmpty: 'Rien en attente pour le moment.',
+    recent: 'Candidatures récentes', viewAll: 'Tout voir',
+    company: 'Entreprise', position: 'Poste', location: 'Lieu', status: 'Statut', applied: 'Date de candidature', type: 'Contrat',
+    excitement: 'Intérêt', contact: 'E-mail du contact', salary: 'Rémunération', link: "Lien de l'offre", notes: 'Notes', website: 'Site web',
+    salaryPh: '1200 €/mois', notesPh: "Questions d'entretien, points forts de l'entreprise, prochaine étape…",
+    g_role: 'Poste', g_application: 'Candidature', g_notes: 'Notes et CV',
+    cvUsed: 'CV envoyé pour cette candidature', none: 'Aucun', upload: 'Importer PDF / Word', uploading: 'Import en cours…', remove: 'Retirer', open: 'Ouvrir',
+    addTitle: 'Ajouter une candidature', addSub: 'Suivez une offre repérée ou une candidature envoyée.',
+    editTitle: 'Modifier la candidature', editSub: 'Mettez à jour les informations de cette candidature.',
+    cancel: 'Annuler', save: 'Enregistrer', edit: 'Modifier', delete: 'Supprimer', close: 'Fermer',
+    d_details: 'Détails de la candidature', d_notes: 'Notes personnelles', d_files: 'Pièces jointes', noNotes: 'Pas encore de notes.', noCv: 'Aucun CV joint.',
+    updated: 'Dernière mise à jour', confirmDel: 'Supprimer cette candidature ?', yesDel: 'Supprimer', noDel: 'Garder',
+    dropHere: 'Déposez une carte ici', emptyTitle: 'Aucune candidature', emptyText: 'Ajoutez votre première offre pour commencer le suivi.',
+    noMatch: 'Aucune candidature ne correspond à ces filtres.', clear: 'Effacer les filtres',
+    k_sent: 'Candidatures envoyées', k_resp: 'Taux de réponse', k_int: "Taux d'entretien", k_offer: "Taux d'offre",
+    k_respSub: 'réponse, entretien, offre ou refus', k_intSub: 'entretien ou offre obtenus', k_offerSub: 'offre reçue',
+    overTime: 'Candidatures dans le temps', overTimeSub: 'Candidatures envoyées par mois',
+    byStatus: 'Candidatures par statut', byType: 'Par type de contrat', byLoc: 'Lieux principaux', unknown: 'Non renseigné',
+    tipApps: n => `${n} candidature${n > 1 ? 's' : ''}`, weekOf: d => `Semaine du ${d}`,
+    saved: 'Enregistré', moved: s => `Déplacée vers « ${s} »`, deleted: 'Candidature supprimée', cvSaved: 'CV joint',
+    errServer: 'Serveur injoignable : ', errSave: "Impossible d'enregistrer : ", errDelete: 'Impossible de supprimer : ', errMove: 'Impossible de déplacer : ', errUpload: "Échec de l'import : ",
+    required: "L'entreprise et le poste sont obligatoires.",
     st: {saved: 'À postuler', sent: 'Envoyée', replied: 'Réponse reçue', interview: 'Entretien', offer: 'Offre', no_response: 'Sans réponse', rejected: 'Refusée'}
   }
 };
-
-// Remembered choice first, then the browser language, then English
 let lang = 'en';
 try { lang = localStorage.getItem('lang') || ''; } catch (e) { lang = ''; }
-if (!I18N[lang]) lang = (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
-const t = key => I18N[lang][key] ?? I18N.en[key] ?? key;
-
-// Board columns, in the same order as db.STATUSES on the server
-const STAGES = [
-  {k: 'saved', c: '#94a3b8'},
-  {k: 'sent', c: '#0f766e'},
-  {k: 'replied', c: '#8b5cf6'},
-  {k: 'interview', c: '#3b82f6'},
-  {k: 'offer', c: '#22c55e'},
-  {k: 'no_response', c: '#a8a29e'},
-  {k: 'rejected', c: '#f2694b'}
-];
+if (!I18N[lang]) { const nl = (navigator.language || '').toLowerCase(); lang = nl.startsWith('zh') ? 'zh' : nl.startsWith('fr') ? 'fr' : 'en'; }
+const t = (key, ...args) => { const v = I18N[lang][key] ?? I18N.en[key] ?? key; return typeof v === 'function' ? v(...args) : v; };
 const stName = k => I18N[lang].st[k] || k;
+
+// ------------------------------------------------------------------ constants & helpers
+// Same order as db.STATUSES on the server. fg = text/dot colour, bg = subtle badge fill.
+const STAGES = [
+  {k: 'saved', fg: '#6B7385', bg: '#F1F3F7'},
+  {k: 'sent', fg: '#5B53F0', bg: '#F0EFFF'},
+  {k: 'replied', fg: '#4A73C4', bg: '#EDF2FB'},
+  {k: 'interview', fg: '#B47A1C', bg: '#FBF3E4'},
+  {k: 'offer', fg: '#12866A', bg: '#E7F6F0'},
+  {k: 'no_response', fg: '#8D94A3', bg: '#F4F5F8'},
+  {k: 'rejected', fg: '#C2545D', bg: '#FBEEEF'}
+];
+const stage = k => STAGES.find(s => s.k === k) || STAGES[1];
+const ACTIVE = ['sent', 'replied', 'interview'];
+const ANSWERED = ['replied', 'interview', 'offer', 'rejected'];
 const FIELDS = ['company', 'position', 'status', 'job_type', 'applied_date', 'location', 'contact_email', 'salary', 'job_url', 'notes'];
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const stageOf = k => STAGES.find(s => s.k === k) || STAGES[1];
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 
-let jobs = [], view = 'board', editing = null, rating = 3, cv = null, dragId = null;
+// Lucide-style icons, drawn inline so the page works offline.
+const ICONS = {
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  layout: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  kanban: '<path d="M6 5v11M12 5v6M18 5v14"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+  file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const hydrateIcons = root => root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon'); });
 
-let lastStats = null;
-
-// Apply the current language to every static label, then redraw dynamic parts
-function applyLang() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  const current = $('statusSel').value;
-  $('statusSel').innerHTML = STAGES.map(s => `<option value="${s.k}">${esc(stName(s.k))}</option>`).join('');
-  if (current) $('statusSel').value = current;
-  if (lastStats) renderStats(lastStats);
-  render();
+// Older rows store "Name - https://site" in the company field: split them for display.
+function splitCompany(raw) {
+  const m = String(raw || '').match(/^(.*?)\s*[-–]\s*(https?:\/\/\S+)\s*$/);
+  return m ? {name: m[1].trim(), site: m[2]} : {name: String(raw || '').trim(), site: null};
 }
-document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
-  lang = b.dataset.lang;
-  try { localStorage.setItem('lang', lang); } catch (e) {}
-  applyLang();
-  if ($('drawer').classList.contains('on')) { $('dTitle').textContent = t(editing ? 'editTitle' : 'addTitle'); drawCv(); }
-}));
+const AV_TINTS = [['#EEF0FF', '#5B53F0'], ['#E9F5F1', '#12866A'], ['#FDF1E7', '#B9661F'], ['#EEF3FB', '#3F67B5'], ['#F7EEF8', '#9A4BA0'], ['#F1F3F7', '#4B5368'], ['#FCEFF0', '#B84B55']];
+function avatar(raw, size = '') {
+  const name = splitCompany(raw).name;
+  const words = name.replace(/[^\p{L}\p{N}\s&]/gu, ' ').split(/\s+/).filter(Boolean);
+  const ini = ((words[0] || '?')[0] + (words[1] ? words[1][0] : (words[0] || '')[1] || '')).toUpperCase();
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [bg, fg] = AV_TINTS[h % AV_TINTS.length];
+  return `<div class="av ${size}" style="background:${bg};color:${fg}" aria-hidden="true">${esc(ini)}</div>`;
+}
+function coCell(j, size = '') {
+  const c = splitCompany(j.company);
+  return `<div class="co">${avatar(j.company, size)}<div><div class="n">${esc(c.name)}</div>${c.site ? `<div class="w">${esc(c.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</div>` : ''}</div></div>`;
+}
+const badge = k => { const s = stage(k); return `<span class="badge" style="color:${s.fg};background:${s.bg}">${esc(stName(k))}</span>`; };
+const stars = n => `<span class="stars" aria-label="${n || 0}/5">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= (n || 0) ? '' : 'off'}">${icon('star')}</span>`).join('')}</span>`;
 
-// Small fetch wrapper: throws with FastAPI's error message when the request fails
+const locale = () => ({fr: 'fr-FR', zh: 'zh-CN'})[lang] || 'en-GB';
+function fmtDate(iso, opts = {day: 'numeric', month: 'short', year: 'numeric'}) {
+  if (!iso) return '';
+  const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso.replace(' ', 'T'));
+  return isNaN(d) ? iso : d.toLocaleDateString(locale(), opts);
+}
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const daysAgo = iso => iso ? (Date.now() - new Date(iso + 'T00:00:00')) / 864e5 : Infinity;
+
+// ------------------------------------------------------------------ API
 async function api(path, options = {}) {
   const res = await fetch(path, options);
   if (!res.ok) {
@@ -231,142 +621,478 @@ async function api(path, options = {}) {
 }
 const sendJSON = (method, body) => ({method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
 
+function toast(msg, kind = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.innerHTML = icon(kind === 'ok' ? 'check' : 'alert') + `<span>${esc(msg)}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .2s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, kind === 'ok' ? 2400 : 5000);
+}
+
+// ------------------------------------------------------------------ state
+let jobs = [], loaded = false, loadError = null;
+const ui = {q: '', status: '', range: '', sort: 'new', view: 'table'};
+try { ui.view = localStorage.getItem('view') === 'grid' ? 'grid' : 'table'; } catch (e) {}
+
 async function load() {
   try {
-    const [list, stats] = await Promise.all([api('/api/applications'), api('/api/stats')]);
-    jobs = list;
-    lastStats = stats; renderStats(stats);
-    $('note').textContent = jobs.length ? '' : t('empty');
-    render();
+    jobs = await api('/api/applications');
+    loadError = null;
   } catch (err) {
-    $('note').textContent = t('errServer') + err.message;
+    loadError = err.message;
+    toast(t('errServer') + err.message, 'err');
   }
+  loaded = true;
+  render();
+  if (openId != null) { const j = findJob(openId); j ? drawDrawer(j) : closeDrawer(); }
 }
+const findJob = id => jobs.find(j => String(j.id) === String(id));
 
-function renderStats(s) {
-  const items = [['total', s.total], ['sentN', s.sent], ['interviews', s.by_status.interview], ['offers', s.by_status.offer], ['rate', s.response_rate + '%']];
-  $('stats').innerHTML = items.map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t(k))}</span></div>`).join('');
-}
-
-function filtered() {
-  const q = $('q').value.trim().toLowerCase();
-  return q ? jobs.filter(j => [j.company, j.position, j.notes, j.location].join(' ').toLowerCase().includes(q)) : jobs;
-}
-
-function stars(n) { return n ? '★'.repeat(n) + '☆'.repeat(5 - n) : ''; }
-
-function cardHTML(j) {
-  return `<div class="card" draggable="true" tabindex="0" data-id="${esc(j.id)}">
-    <div class="co">${esc(j.company)}</div><div class="po">${esc(j.position)}</div>
-    <div class="meta">${j.job_type ? `<span class="tag">${esc(j.job_type)}</span>` : ''}
-    ${j.applied_date ? `<span>${esc(j.applied_date)}</span>` : ''}${j.cv_file_id ? `<span>${esc(t('cvAttached'))}</span>` : ''}
-    ${j.rating ? `<span class="stars">${stars(j.rating)}</span>` : ''}</div></div>`;
-}
+// ------------------------------------------------------------------ routing
+const ROUTES = ['overview', 'applications', 'pipeline', 'analytics'];
+const route = () => { const r = location.hash.replace(/^#\/?/, ''); return ROUTES.includes(r) ? r : 'overview'; };
+window.addEventListener('hashchange', () => { render(); $('page').focus({preventScroll: true}); window.scrollTo(0, 0); });
 
 function render() {
-  const list = filtered();
-  if (view === 'board') {
-    $('view').innerHTML = `<div class="board">${STAGES.map(s => {
-      const items = list.filter(j => j.status === s.k);
-      return `<section class="col" data-stage="${s.k}"><h2><span><span class="dot" style="background:${s.c}"></span>${esc(stName(s.k))}</span><span class="cnt">${items.length}</span></h2>
-      ${items.length ? items.map(cardHTML).join('') : `<div class="empty">${esc(t('dropHere'))}</div>`}</section>`;
-    }).join('')}</div>`;
-  } else {
-    $('view').innerHTML = list.length ? `<table class="stack"><thead><tr>${['company', 'position', 'status', 'type', 'applied', 'excitement'].map(k => `<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>
-    ${list.map(j => `<tr data-id="${esc(j.id)}"><td><b>${esc(j.company)}</b></td><td>${esc(j.position)}</td>
-      <td><span class="dot" style="background:${stageOf(j.status).c}"></span>${esc(stName(j.status))}</td>
-      <td>${esc(j.job_type)}</td><td style="white-space:nowrap">${esc(j.applied_date)}</td><td class="stars">${j.rating ? '★'.repeat(j.rating) : ''}</td></tr>`).join('')}
-    </tbody></table>` : '';
-  }
+  const r = route();
+  document.querySelectorAll('#nav a').forEach(a => { if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('navCount').textContent = jobs.length || '';
+  const page = $('page');
+  if (!loaded) { page.innerHTML = `<div class="skeleton">…</div>`; return; }
+  page.innerHTML = ({overview: pageOverview, applications: pageApplications, pipeline: pagePipeline, analytics: pageAnalytics})[r]();
+  hydrateIcons(page);
+  if (r === 'applications') bindToolbar();
 }
 
-// ---- Drawer (create / edit form)
-function openDrawer(job) {
-  editing = job || null;
-  const f = $('form'); f.reset();
-  $('dTitle').textContent = t(job ? 'editTitle' : 'addTitle');
-  $('delBtn').style.visibility = job ? 'visible' : 'hidden';
-  $('confirm').classList.remove('on');
-  const d = job || {status: 'saved', job_type: 'Alternance'};
-  for (const k of FIELDS) f.elements[k].value = d[k] || '';
-  rating = d.rating || 3;
-  cv = d.cv_file_id ? {id: d.cv_file_id, name: d.cv_file_name} : null;
-  drawRate(); drawCv();
-  $('shade').classList.add('on'); $('drawer').classList.add('on');
-  f.elements.company.focus();
-}
-function closeDrawer() { $('shade').classList.remove('on'); $('drawer').classList.remove('on'); }
+const head = (title, sub, extra = '') => `<div class="page-head"><div><h1>${title}</h1><p>${esc(sub)}</p></div>
+  <div class="head-actions">${extra}<button class="btn primary" data-add>${icon('plus')}<span>${esc(t('add'))}</span></button></div></div>`;
 
-function drawRate() {
-  $('rate').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" class="${i <= rating ? 'on' : ''}" aria-label="${i} stars">★</button>`).join('');
-}
-function drawCv() {
-  const link = cv ? `<a href="/api/cvs/${encodeURIComponent(cv.id)}/file" target="_blank" rel="noopener">${esc(cv.name || 'CV')}</a> <button type="button" class="btn ghost" id="cvRm">${esc(t('remove'))}</button>` : `<span style="color:var(--mute)">${esc(t('none'))}</span>`;
-  $('cvBox').innerHTML = link + ' <label class="btn ghost" style="display:inline-flex;align-items:center">' + esc(t('upload')) + '<input type="file" id="cvIn" accept=".pdf,.doc,.docx" hidden></label>';
+function emptyState(title, text, withBtn = true) {
+  return `<div class="empty"><div class="e-ico">${icon('inbox')}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>
+    ${withBtn ? `<button class="btn primary" data-add>${icon('plus')}<span>${esc(t('add'))}</span></button>` : ''}</div>`;
 }
 
-$('rate').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rating = +b.dataset.r; drawRate(); } });
-$('cvBox').addEventListener('click', e => { if (e.target.id === 'cvRm') { cv = null; drawCv(); } });
-$('cvBox').addEventListener('change', async e => {
-  if (e.target.id !== 'cvIn' || !e.target.files[0]) return;
-  const body = new FormData(); body.append('file', e.target.files[0]);
-  $('cvBox').textContent = t('uploading');
-  try { const r = await api('/api/cvs', {method: 'POST', body}); cv = {id: r.id, name: r.original_name}; }
-  catch (err) { $('note').textContent = t('errUpload') + err.message; }
-  drawCv();
+// ------------------------------------------------------------------ Overview
+function greeting() { const h = new Date().getHours(); return t(h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'); }
+
+function statCard(label, value, sub, ic) {
+  return `<div class="card stat"><div class="top"><span>${esc(label)}</span><span class="ico">${icon(ic)}</span></div>
+    <div class="num">${esc(value)}</div><div class="sub">${sub}</div></div>`;
+}
+
+function counts() {
+  const by = Object.fromEntries(STAGES.map(s => [s.k, 0]));
+  jobs.forEach(j => { by[j.status] = (by[j.status] || 0) + 1; });
+  const sent = jobs.length - by.saved;
+  const answered = ANSWERED.reduce((a, k) => a + by[k], 0);
+  return {by, sent, answered, active: ACTIVE.reduce((a, k) => a + by[k], 0)};
+}
+
+function pageOverview() {
+  const c = counts();
+  const week = jobs.filter(j => j.status !== 'saved' && daysAgo(j.applied_date) < 7).length;
+  const stats = `<div class="stats">
+    ${statCard(t('s_total'), jobs.length, t('thisWeek', week), 'briefcase')}
+    ${statCard(t('s_active'), c.active, esc(t('inProgress')), 'activity')}
+    ${statCard(t('s_interviews'), c.by.interview, esc(t('ofSent', c.sent)), 'chat')}
+    ${statCard(t('s_offers'), c.by.offer, esc(t('respRate', pct(c.answered, c.sent))), 'award')}</div>`;
+
+  // Focus list: interviews first, then replies, then the most exciting saved jobs.
+  const rank = {interview: 0, replied: 1, saved: 2};
+  const focus = jobs.filter(j => j.status in rank)
+    .sort((a, b) => rank[a.status] - rank[b.status] || (b.rating || 0) - (a.rating || 0)).slice(0, 6);
+  const focusHTML = focus.length ? `<div class="list">${focus.map(j => `<div class="li" data-open="${esc(j.id)}" tabindex="0">
+      ${avatar(j.company, 'sm')}<div class="txt"><div class="n">${esc(splitCompany(j.company).name)}</div><div class="p">${esc(j.position)}</div></div>${badge(j.status)}</div>`).join('')}</div>`
+    : `<div class="empty" style="padding:28px 0"><p>${esc(t('focusEmpty'))}</p></div>`;
+
+  const recent = jobs.filter(j => j.applied_date).slice(0, 6);
+  const recentHTML = recent.length ? `<div class="table-wrap"><table><thead><tr>
+      <th>${esc(t('company'))}</th><th class="hide-xs">${esc(t('position'))}</th><th class="hide-sm">${esc(t('location'))}</th><th>${esc(t('status'))}</th><th class="hide-sm">${esc(t('applied'))}</th></tr></thead>
+      <tbody>${recent.map(j => `<tr data-open="${esc(j.id)}" tabindex="0"><td>${coCell(j)}</td><td class="hide-xs"><div class="pos">${esc(j.position)}</div></td>
+      <td class="muted loc hide-sm">${esc(j.location || '')}</td><td>${badge(j.status)}</td><td class="date hide-sm">${esc(fmtDate(j.applied_date))}</td></tr>`).join('')}</tbody></table></div>`
+    : emptyState(t('emptyTitle'), t('emptyText'));
+
+  return head(esc(greeting()), t('overviewSub')) + stats + `
+    <div class="grid-2">
+      <section class="card"><div class="card-head"><div><h2>${esc(t('activity'))}</h2><p>${esc(t('activitySub'))}</p></div></div>
+        <div class="card-body">${weeklyChart()}</div></section>
+      <section class="card"><div class="card-head"><div><h2>${esc(t('focus'))}</h2><p>${esc(t('focusSub'))}</p></div></div>
+        <div class="card-body" style="padding-top:6px">${focusHTML}</div></section>
+    </div>
+    <section class="card table-card"><div class="card-head" style="padding-bottom:14px"><div><h2>${esc(t('recent'))}</h2></div>
+      <a class="link-btn" href="#/applications">${esc(t('viewAll'))} ${icon('chev')}</a></div>${recentHTML}</section>`;
+}
+
+// ------------------------------------------------------------------ Charts (single-series bars, no legend needed)
+function barChart(buckets, height = 220) {
+  // buckets: [{label, tip, value}]
+  const W = 640, H = height, L = 28, R = 6, T = 10, B = 26;
+  const max = Math.max(4, ...buckets.map(b => b.value));
+  const step = Math.ceil(max / 4);
+  const top = step * 4;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const bw = (W - L - R) / buckets.length;
+  const barW = Math.min(28, bw * 0.56);
+  const grid = [0, 1, 2, 3, 4].map(i => { const v = i * step; return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; }).join('');
+  const bars = buckets.map((b, i) => {
+    const cx = L + bw * i + bw / 2, h = Math.max(0, y(0) - y(b.value)), r = Math.min(4, barW / 2, h);
+    const x = cx - barW / 2, top = y(0) - h;
+    // Rounded data-end, square baseline.
+    const path = h > 0 ? `M${x},${y(0)} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${y(0)} Z` : `M${x},${y(0) - 1} h${barW} v1 h-${barW} Z`;
+    const showLabel = buckets.length <= 8 || i % 2 === (buckets.length - 1) % 2;
+    return `<g class="b" data-tip="${esc(b.tip)}" data-val="${b.value}"><rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${H - T - B}"/>
+      <path class="bar${b.value ? '' : ' zero'}" d="${path}"/>${showLabel ? `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(b.label)}</text>` : ''}</g>`;
+  }).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(buckets.map(b => `${b.tip}: ${b.value}`).join(', '))}">
+    <g class="grid axis">${grid}</g><g class="axis">${bars}</g></svg></div>`;
+}
+
+function weeklyChart() {
+  const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const start = monday(new Date()); start.setDate(start.getDate() - 7 * 11);
+  const buckets = Array.from({length: 12}, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + 7 * i); return {d, value: 0}; });
+  jobs.forEach(j => {
+    if (!j.applied_date || j.status === 'saved') return;
+    const i = Math.floor((monday(j.applied_date + 'T00:00:00') - start) / (7 * 864e5));
+    if (i >= 0 && i < 12) buckets[i].value++;
+  });
+  return barChart(buckets.map(b => ({value: b.value, label: b.d.toLocaleDateString(locale(), {day: 'numeric', month: 'short'}),
+    tip: t('weekOf', b.d.toLocaleDateString(locale(), {day: 'numeric', month: 'long'}))})));
+}
+
+function monthlyChart() {
+  const now = new Date();
+  const buckets = Array.from({length: 6}, (_, i) => ({d: new Date(now.getFullYear(), now.getMonth() - 5 + i, 1), value: 0}));
+  jobs.forEach(j => {
+    if (!j.applied_date || j.status === 'saved') return;
+    const d = new Date(j.applied_date + 'T00:00:00');
+    const b = buckets.find(b => b.d.getFullYear() === d.getFullYear() && b.d.getMonth() === d.getMonth());
+    if (b) b.value++;
+  });
+  return barChart(buckets.map(b => ({value: b.value, label: b.d.toLocaleDateString(locale(), {month: 'short'}),
+    tip: b.d.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})})), 240);
+}
+
+function hbars(rows) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  return `<div class="hbars">${rows.map(r => `<div class="hb" data-tip="${esc(r.label)}" data-val="${r.value}">
+    <div class="lab">${r.dot ? `<span class="dot" style="background:${r.dot}"></span>` : ''}<span>${esc(r.label)}</span></div>
+    <div class="track"><div class="fill" style="width:${r.value / max * 100}%"></div></div><div class="v">${r.value}</div></div>`).join('')}</div>`;
+}
+function groupBy(key, limit) {
+  const m = new Map();
+  jobs.forEach(j => { const raw = (j[key] || '').trim(); const k = raw ? raw[0].toUpperCase() + raw.slice(1) : t('unknown'); m.set(k, (m.get(k) || 0) + 1); });
+  return [...m].map(([label, value]) => ({label, value})).sort((a, b) => b.value - a.value).slice(0, limit);
+}
+
+// ------------------------------------------------------------------ Applications
+function filteredJobs() {
+  const q = ui.q.trim().toLowerCase();
+  let list = jobs.filter(j =>
+    (!q || [j.company, j.position, j.notes, j.location].join(' ').toLowerCase().includes(q)) &&
+    (!ui.status || j.status === ui.status) &&
+    (!ui.range || daysAgo(j.applied_date) <= +ui.range));
+  const byDate = (a, b) => (b.applied_date || '9999').localeCompare(a.applied_date || '9999') || b.id - a.id;
+  const sorters = {
+    new: byDate,
+    old: (a, b) => -byDate(a, b),
+    co: (a, b) => splitCompany(a.company).name.localeCompare(splitCompany(b.company).name, locale()),
+    rate: (a, b) => (b.rating || 0) - (a.rating || 0) || byDate(a, b)
+  };
+  return list.sort(sorters[ui.sort]);
+}
+
+function pageApplications() {
+  if (!jobs.length) return head(esc(t('nav_applications')), t('appsSub')) + `<div class="card">${emptyState(t('emptyTitle'), t('emptyText'))}</div>`;
+  const opt = (v, label, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const toolbar = `<div class="toolbar">
+    <label class="search">${icon('search')}<input class="input" id="q" type="search" placeholder="${esc(t('search'))}" value="${esc(ui.q)}" aria-label="${esc(t('search'))}"></label>
+    <select class="select" id="fSt" aria-label="${esc(t('status'))}">${opt('', t('allStatuses'), ui.status)}${STAGES.map(s => opt(s.k, stName(s.k), ui.status)).join('')}</select>
+    <select class="select" id="fRange" aria-label="${esc(t('applied'))}">${opt('', t('anyTime'), ui.range)}${opt('7', t('last7'), ui.range)}${opt('30', t('last30'), ui.range)}${opt('90', t('last90'), ui.range)}</select>
+    <select class="select" id="fSort" aria-label="Sort">${opt('new', t('sortNew'), ui.sort)}${opt('old', t('sortOld'), ui.sort)}${opt('co', t('sortCo'), ui.sort)}${opt('rate', t('sortRate'), ui.sort)}</select>
+    <span class="spacer"></span><span class="result-count" id="resCount"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button data-view="table" aria-pressed="${ui.view === 'table'}">${icon('list')}<span class="hide-sm">${esc(t('table'))}</span></button>
+      <button data-view="grid" aria-pressed="${ui.view === 'grid'}">${icon('layout')}<span class="hide-sm">${esc(t('grid'))}</span></button>
+    </div></div>`;
+  return head(esc(t('nav_applications')), t('appsSub')) + toolbar + `<div id="results">${resultsHTML()}</div>`;
+}
+
+function resultsHTML() {
+  const list = filteredJobs();
+  if (!list.length) return `<div class="card"><div class="empty"><div class="e-ico">${icon('search')}</div><h3>${esc(t('noMatch'))}</h3>
+    <p></p><button class="btn" data-clear>${esc(t('clear'))}</button></div></div>`;
+  if (ui.view === 'grid' || innerWidth < 600) return `<div class="cards">${list.map(j => `<div class="card jc" data-open="${esc(j.id)}" tabindex="0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">${coCell(j)}${badge(j.status)}</div>
+      <div class="pos">${esc(j.position)}</div>
+      <div class="meta">${j.location ? `<span>${icon('pin')}${esc(j.location)}</span>` : ''}${j.applied_date ? `<span>${icon('cal')}${esc(fmtDate(j.applied_date))}</span>` : ''}${j.cv_file_id ? `<span>${icon('file')}CV</span>` : ''}</div>
+      <div class="foot"><span class="faint" style="font-size:12px">${esc(j.job_type || '')}</span>${j.rating ? stars(j.rating) : ''}</div></div>`).join('')}</div>`;
+  return `<div class="card table-card"><div class="table-wrap"><table><thead><tr>
+    <th>${esc(t('company'))}</th><th class="hide-xs">${esc(t('position'))}</th><th class="hide-sm">${esc(t('location'))}</th><th>${esc(t('status'))}</th>
+    <th class="hide-sm">${esc(t('applied'))}</th><th class="hide-sm hide-md">${esc(t('type'))}</th><th class="hide-sm">${esc(t('excitement'))}</th><th></th></tr></thead>
+    <tbody>${list.map(j => `<tr data-open="${esc(j.id)}" tabindex="0">
+      <td>${coCell(j)}</td><td class="hide-xs"><div class="pos" title="${esc(j.position)}">${esc(j.position)}</div></td>
+      <td class="muted loc hide-sm">${esc(j.location || '')}</td><td>${badge(j.status)}</td>
+      <td class="date hide-sm">${j.applied_date ? esc(fmtDate(j.applied_date)) : '<span class="faint">·</span>'}</td>
+      <td class="muted hide-sm hide-md">${esc(j.job_type || '')}</td><td class="hide-sm">${j.rating ? stars(j.rating) : ''}</td>
+      <td style="text-align:right;width:1%"><span class="row-act"><button class="btn ghost sm icon" data-edit="${esc(j.id)}" aria-label="${esc(t('edit'))}">${icon('pencil')}</button></span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+function refreshResults() {
+  const box = $('results'); if (!box) return;
+  box.innerHTML = resultsHTML();
+  const n = filteredJobs().length;
+  $('resCount').textContent = n === jobs.length ? '' : t('results', n);
+}
+
+function bindToolbar() {
+  $('q').addEventListener('input', e => { ui.q = e.target.value; refreshResults(); });
+  $('fSt').addEventListener('change', e => { ui.status = e.target.value; refreshResults(); });
+  $('fRange').addEventListener('change', e => { ui.range = e.target.value; refreshResults(); });
+  $('fSort').addEventListener('change', e => { ui.sort = e.target.value; refreshResults(); });
+  refreshResults();
+}
+
+// ------------------------------------------------------------------ Pipeline
+function pagePipeline() {
+  const cols = STAGES.map(s => {
+    const items = jobs.filter(j => j.status === s.k).sort((a, b) => (b.applied_date || '').localeCompare(a.applied_date || '') || b.id - a.id);
+    return `<section class="col" data-stage="${s.k}" aria-label="${esc(stName(s.k))}">
+      <div class="col-head"><span class="dot" style="background:${s.fg}"></span>${esc(stName(s.k))}<span class="c">${items.length}</span>
+        <button class="btn ghost sm icon" data-add="${s.k}" aria-label="${esc(t('add'))}">${icon('plus')}</button></div>
+      ${items.length ? items.map(j => `<article class="kc" draggable="true" tabindex="0" data-open="${esc(j.id)}" data-id="${esc(j.id)}">
+        ${coCell(j, 'sm')}<div class="pos">${esc(j.position)}</div>
+        <div class="meta">${j.location ? `<span>${icon('pin')}${esc(j.location)}</span>` : ''}${j.applied_date ? `<span>${icon('cal')}${esc(fmtDate(j.applied_date, {day: 'numeric', month: 'short'}))}</span>` : ''}
+        ${j.cv_file_id ? `<span>${icon('file')}CV</span>` : ''}${j.rating ? stars(j.rating) : ''}</div></article>`).join('')
+        : `<div class="col-empty">${esc(t('dropHere'))}</div>`}</section>`;
+  }).join('');
+  return head(esc(t('nav_pipeline')), t('pipeSub')) + `<div class="board" id="board">${cols}</div>`;
+}
+
+// ------------------------------------------------------------------ Analytics
+function kpi(label, value, sub, ic) { return statCard(label, value, esc(sub), ic); }
+function pageAnalytics() {
+  const c = counts();
+  const reached = c.by.interview + c.by.offer;
+  const stats = `<div class="stats">
+    ${kpi(t('k_sent'), c.sent, t('ofTracked', jobs.length), 'send')}
+    ${kpi(t('k_resp'), pct(c.answered, c.sent) + '%', t('k_respSub'), 'chat')}
+    ${kpi(t('k_int'), pct(reached, c.sent) + '%', t('k_intSub'), 'activity')}
+    ${kpi(t('k_offer'), pct(c.by.offer, c.sent) + '%', t('k_offerSub'), 'award')}</div>`;
+  const statusRows = STAGES.map(s => ({label: stName(s.k), value: c.by[s.k], dot: s.fg}));
+  return head(esc(t('nav_analytics')), t('anaSub')) + stats + `
+    <div class="grid-2">
+      <section class="card"><div class="card-head"><div><h2>${esc(t('overTime'))}</h2><p>${esc(t('overTimeSub'))}</p></div></div><div class="card-body">${monthlyChart()}</div></section>
+      <section class="card"><div class="card-head"><div><h2>${esc(t('byStatus'))}</h2></div></div><div class="card-body" style="padding-top:20px">${hbars(statusRows)}</div></section>
+    </div>
+    <div class="grid-2b">
+      <section class="card"><div class="card-head"><div><h2>${esc(t('byType'))}</h2></div></div><div class="card-body" style="padding-top:20px">${hbars(groupBy('job_type', 6))}</div></section>
+      <section class="card"><div class="card-head"><div><h2>${esc(t('byLoc'))}</h2></div></div><div class="card-body" style="padding-top:20px">${hbars(groupBy('location', 6))}</div></section>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ Tooltip for charts
+const tip = $('tip');
+document.addEventListener('mousemove', e => {
+  const g = e.target.closest('[data-tip]');
+  if (!g) { tip.classList.remove('on'); return; }
+  const n = +g.dataset.val;
+  tip.innerHTML = `${esc(g.dataset.tip)}<br><b>${esc(t('tipApps', n))}</b>`;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';
+  tip.classList.add('on');
 });
 
-$('saveBtn').addEventListener('click', async () => {
+// ------------------------------------------------------------------ Drawer (details)
+let openId = null;
+function openDrawer(id) {
+  const j = findJob(id); if (!j) return;
+  openId = j.id; drawDrawer(j);
+  $('scrim').classList.add('on'); $('drawer').classList.add('on');
+  setTimeout(() => $('drawer').querySelector('.x')?.focus(), 50);
+}
+function closeDrawer() { openId = null; $('scrim').classList.remove('on'); $('drawer').classList.remove('on'); }
+
+function drawDrawer(j) {
+  const c = splitCompany(j.company);
+  const row = (k, v) => v ? `<dt>${esc(t(k))}</dt><dd>${v}</dd>` : '';
+  const link = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48))}${u.length > 56 ? '…' : ''} ${icon('ext')}</a>`;
+  const cv = j.cv_file_id
+    ? `<div class="file"><div class="fi">${icon('file')}</div><div class="txt"><div>${esc(j.cv_file_name || 'CV')}</div><small>${esc(t('cvUsed'))}</small></div>
+        <a class="btn sm" href="/api/cvs/${encodeURIComponent(j.cv_file_id)}/file" target="_blank" rel="noopener">${esc(t('open'))}</a>
+        <button class="btn ghost sm icon" data-cvrm aria-label="${esc(t('remove'))}">${icon('x')}</button></div>`
+    : `<div class="cvrow"><span class="faint">${esc(t('noCv'))}</span><label class="btn sm">${icon('upload')}${esc(t('upload'))}<input type="file" data-cvin accept=".pdf,.doc,.docx" hidden></label></div>`;
+  $('drawer').innerHTML = `
+    <div class="d-head">
+      <div class="d-top">${avatar(j.company, 'lg')}<div><h2 id="dName">${esc(c.name)}</h2><div class="sub">${esc(j.position)}</div></div>
+        <button class="btn ghost icon x" data-close aria-label="${esc(t('close'))}">${icon('x')}</button></div>
+      <div class="d-status"><select class="select" id="dStatus" aria-label="${esc(t('status'))}">${STAGES.map(s => `<option value="${s.k}"${s.k === j.status ? ' selected' : ''}>${esc(stName(s.k))}</option>`).join('')}</select>
+        <div class="rate-btns" id="dRate" aria-label="${esc(t('excitement'))}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" class="${i <= (j.rating || 0) ? 'on' : ''}" aria-label="${i}/5">${icon('star')}</button>`).join('')}</div></div>
+    </div>
+    <div class="d-body">
+      <section class="sec"><h3>${esc(t('d_details'))}</h3><dl class="kv">
+        ${row('status', badge(j.status))}${row('type', esc(j.job_type))}${row('applied', esc(fmtDate(j.applied_date)))}${row('location', esc(j.location))}
+        ${row('salary', esc(j.salary))}${row('contact', j.contact_email ? `<a href="mailto:${esc(j.contact_email)}">${esc(j.contact_email)}</a>` : '')}
+        ${row('link', j.job_url ? link(j.job_url) : '')}${row('website', c.site ? link(c.site) : '')}
+        ${row('updated', esc(fmtDate(j.updated_at)))}</dl></section>
+      <section class="sec"><h3>${esc(t('d_notes'))}</h3>${j.notes ? `<div class="notes">${esc(j.notes)}</div>` : `<div class="faint">${esc(t('noNotes'))}</div>`}</section>
+      <section class="sec"><h3>${esc(t('d_files'))}</h3>${cv}</section>
+    </div>
+    <div class="d-foot">
+      <div id="dActs" style="display:flex;gap:8px"><button class="btn danger" data-del>${icon('trash')}${esc(t('delete'))}</button></div>
+      <div class="confirm" id="dConfirm"><span>${esc(t('confirmDel'))}</span><button class="btn sm danger solid" data-yes>${esc(t('yesDel'))}</button><button class="btn sm" data-no>${esc(t('noDel'))}</button></div>
+      <button class="btn primary" data-edit="${esc(j.id)}">${icon('pencil')}${esc(t('edit'))}</button>
+    </div>`;
+}
+
+async function patchJob(id, patch, okMsg) {
+  try { await api(`/api/applications/${id}`, sendJSON('PATCH', patch)); if (okMsg) toast(okMsg); await load(); }
+  catch (err) { toast(t('errSave') + err.message, 'err'); }
+}
+
+$('drawer').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-close')) closeDrawer();
+  else if (b.dataset.r) patchJob(openId, {rating: +b.dataset.r});
+  else if (b.hasAttribute('data-del')) { $('dConfirm').classList.add('on'); $('dActs').style.display = 'none'; }
+  else if (b.hasAttribute('data-no')) { $('dConfirm').classList.remove('on'); $('dActs').style.display = 'flex'; }
+  else if (b.hasAttribute('data-yes')) {
+    try { await api(`/api/applications/${openId}`, {method: 'DELETE'}); closeDrawer(); toast(t('deleted')); load(); }
+    catch (err) { toast(t('errDelete') + err.message, 'err'); }
+  } else if (b.hasAttribute('data-cvrm')) patchJob(openId, {cv_file_id: null});
+  else if (b.dataset.edit) openModal(findJob(b.dataset.edit));
+});
+$('drawer').addEventListener('change', async e => {
+  if (e.target.id === 'dStatus') {
+    const j = findJob(openId), patch = {status: e.target.value};
+    if (j.status === 'saved' && !j.applied_date && patch.status !== 'saved') patch.applied_date = todayISO();
+    patchJob(openId, patch, t('moved', stName(patch.status)));
+  } else if (e.target.matches('[data-cvin]') && e.target.files[0]) {
+    const r = await uploadCv(e.target.files[0]);
+    if (r) patchJob(openId, {cv_file_id: r.id}, t('cvSaved'));
+  }
+});
+$('scrim').addEventListener('click', closeDrawer);
+
+async function uploadCv(file) {
+  const body = new FormData(); body.append('file', file);
+  try { return await api('/api/cvs', {method: 'POST', body}); }
+  catch (err) { toast(t('errUpload') + err.message, 'err'); return null; }
+}
+
+// ------------------------------------------------------------------ Modal (add / edit)
+let editing = null, fRating = 0, fCv = null;
+function openModal(job, presetStatus) {
+  editing = job || null;
+  const f = $('form'); f.reset();
+  $('mTitle').textContent = t(job ? 'editTitle' : 'addTitle');
+  $('mSub').textContent = t(job ? 'editSub' : 'addSub');
+  const d = job || {status: presetStatus || 'saved', applied_date: presetStatus && presetStatus !== 'saved' ? todayISO() : ''};
+  for (const k of FIELDS) f.elements[k].value = d[k] || '';
+  fRating = d.rating || 0;
+  fCv = d.cv_file_id ? {id: d.cv_file_id, name: d.cv_file_name} : null;
+  drawFormRate(); drawFormCv();
+  $('modalWrap').classList.add('on'); $('scrim').classList.add('on');
+  $('scrim').style.zIndex = 45;
+  setTimeout(() => f.elements.company.focus(), 60);
+}
+function closeModal() {
+  $('modalWrap').classList.remove('on'); $('scrim').style.zIndex = '';
+  if (!$('drawer').classList.contains('on')) $('scrim').classList.remove('on');
+}
+function drawFormRate() {
+  $('fRate').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" class="${i <= fRating ? 'on' : ''}" aria-label="${i}/5">${icon('star')}</button>`).join('');
+}
+function drawFormCv() {
+  $('fCv').innerHTML = (fCv ? `<span class="badge" style="color:var(--ink);background:var(--line-soft)">${icon('file')}${esc(fCv.name || 'CV')}</span>
+      <button type="button" class="btn ghost sm" id="fCvRm">${esc(t('remove'))}</button>` : `<span class="faint">${esc(t('none'))}</span>`)
+    + `<label class="btn sm">${icon('upload')}${esc(t('upload'))}<input type="file" id="fCvIn" accept=".pdf,.doc,.docx" hidden></label>`;
+}
+$('fRate').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fRating = +b.dataset.r === fRating ? 0 : +b.dataset.r; drawFormRate(); } });
+$('fCv').addEventListener('click', e => { if (e.target.closest('#fCvRm')) { fCv = null; drawFormCv(); } });
+$('fCv').addEventListener('change', async e => {
+  if (e.target.id !== 'fCvIn' || !e.target.files[0]) return;
+  $('fCv').innerHTML = `<span class="faint">${esc(t('uploading'))}</span>`;
+  const r = await uploadCv(e.target.files[0]);
+  if (r) fCv = {id: r.id, name: r.original_name};
+  drawFormCv();
+});
+$('mSave').addEventListener('click', async () => {
   const f = $('form');
+  if (!f.elements.company.value.trim() || !f.elements.position.value.trim()) { toast(t('required'), 'err'); (f.elements.company.value.trim() ? f.elements.position : f.elements.company).focus(); return; }
   if (!f.reportValidity()) return;
   const data = {};
   for (const k of FIELDS) data[k] = f.elements[k].value.trim() || null;
-  data.rating = rating;
-  data.cv_file_id = cv ? cv.id : null;
+  data.status = data.status || 'saved';
+  data.rating = fRating || null;
+  data.cv_file_id = fCv ? fCv.id : null;
   try {
     if (editing) await api(`/api/applications/${editing.id}`, sendJSON('PATCH', data));
     else await api('/api/applications', sendJSON('POST', data));
-    closeDrawer(); load();
-  } catch (err) { $('note').textContent = t('errSave') + err.message; }
+    closeModal(); toast(t('saved')); load();
+  } catch (err) { toast(t('errSave') + err.message, 'err'); }
 });
-$('delBtn').addEventListener('click', () => $('confirm').classList.add('on'));
-$('noDel').addEventListener('click', () => $('confirm').classList.remove('on'));
-$('yesDel').addEventListener('click', async () => {
-  try { await api(`/api/applications/${editing.id}`, {method: 'DELETE'}); closeDrawer(); load(); }
-  catch (err) { $('note').textContent = t('errDelete') + err.message; }
+$('mCancel').addEventListener('click', closeModal);
+$('mClose').addEventListener('click', closeModal);
+$('modalWrap').addEventListener('click', e => { if (e.target === $('modalWrap')) closeModal(); });
+$('form').addEventListener('submit', e => { e.preventDefault(); $('mSave').click(); });
+
+// ------------------------------------------------------------------ Global events
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('modalWrap').classList.contains('on')) closeModal(); else closeDrawer(); }
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.open && !e.target.closest('.drawer')) openDrawer(e.target.dataset.open);
 });
-$('cancelBtn').addEventListener('click', closeDrawer);
-$('shade').addEventListener('click', closeDrawer);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
-$('addBtn').addEventListener('click', () => openDrawer(null));
-$('q').addEventListener('input', render);
-for (const [id, v] of [['vBoard', 'board'], ['vList', 'list']]) $(id).addEventListener('click', () => {
-  view = v; $('vBoard').setAttribute('aria-pressed', v === 'board'); $('vList').setAttribute('aria-pressed', v === 'list'); render();
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { openModal(null, add.dataset.add || undefined); return; }
+  const ed = e.target.closest('#page [data-edit]');
+  if (ed) { e.stopPropagation(); openModal(findJob(ed.dataset.edit)); return; }
+  if (e.target.closest('[data-clear]')) { Object.assign(ui, {q: '', status: '', range: ''}); render(); return; }
+  const v = e.target.closest('[data-view]');
+  if (v) { ui.view = v.dataset.view; try { localStorage.setItem('view', ui.view); } catch (err) {} document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === v)); refreshResults(); return; }
+  const o = e.target.closest('#page [data-open]');
+  if (o && !e.target.closest('a')) openDrawer(o.dataset.open);
 });
 
-// Open a card or a table row
-const findJob = id => jobs.find(j => String(j.id) === id);
-$('view').addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) openDrawer(findJob(el.dataset.id)); });
-$('view').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.id) openDrawer(findJob(e.target.dataset.id)); });
-
-// ---- Drag and drop: moving a card sends PATCH {status}
-$('view').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (c) { dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; } });
-$('view').addEventListener('dragover', e => { const c = e.target.closest('.col'); if (c && dragId) { e.preventDefault(); c.classList.add('over'); } });
-$('view').addEventListener('dragleave', e => { const c = e.target.closest('.col'); if (c) c.classList.remove('over'); });
-$('view').addEventListener('drop', async e => {
+// Drag and drop on the pipeline: dropping a card sends PATCH {status}
+let dragId = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest('.kc'); if (c) { dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); } });
+document.addEventListener('dragend', e => { const c = e.target.closest('.kc'); if (c) c.classList.remove('dragging'); document.querySelectorAll('.col.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('dragover', e => { const c = e.target.closest('.col'); if (c && dragId) { e.preventDefault(); document.querySelectorAll('.col.over').forEach(x => x !== c && x.classList.remove('over')); c.classList.add('over'); } });
+document.addEventListener('drop', async e => {
   const c = e.target.closest('.col'); if (!c || !dragId) return;
   e.preventDefault(); c.classList.remove('over');
-  const job = findJob(dragId), stage = c.dataset.stage; dragId = null;
-  if (!job || job.status === stage) return;
-  const patch = {status: stage};
-  // Moving out of "Saved" means it was just sent: fill today's date if empty
-  if (job.status === 'saved' && !job.applied_date) patch.applied_date = new Date().toISOString().slice(0, 10);
-  try { await api(`/api/applications/${job.id}`, sendJSON('PATCH', patch)); load(); }
-  catch (err) { $('note').textContent = t('errMove') + err.message; }
+  const job = findJob(dragId), to = c.dataset.stage; dragId = null;
+  if (!job || job.status === to) return;
+  const patch = {status: to};
+  // Moving out of "Wishlist" means it was just sent: fill today's date if empty
+  if (job.status === 'saved' && !job.applied_date) patch.applied_date = todayISO();
+  job.status = to; render(); // optimistic update
+  try { await api(`/api/applications/${job.id}`, sendJSON('PATCH', patch)); toast(t('moved', stName(to))); load(); }
+  catch (err) { toast(t('errMove') + err.message, 'err'); load(); }
 });
 
+// ------------------------------------------------------------------ Language
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const cur = $('fStatus').value;
+  $('fStatus').innerHTML = STAGES.map(s => `<option value="${s.k}">${esc(stName(s.k))}</option>`).join('');
+  if (cur) $('fStatus').value = cur;
+  render();
+  if (openId != null) { const j = findJob(openId); if (j) drawDrawer(j); }
+  if ($('modalWrap').classList.contains('on')) { $('mTitle').textContent = t(editing ? 'editTitle' : 'addTitle'); $('mSub').textContent = t(editing ? 'editSub' : 'addSub'); drawFormCv(); }
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang();
+}));
+
+hydrateIcons(document);
 applyLang();
-$('note').textContent = t('loading');
 load();
 }
 </script>
